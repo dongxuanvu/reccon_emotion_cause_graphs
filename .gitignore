@@ -1,6 +1,47 @@
+# Local Python environment and caches
 .venv/
+venv/
 __pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Downloaded RECCON data and generated sentence vectors
+# Recreate with: python -m research.prepare
+/data/*.json
+/data/fold1/
+/data/research/
+
+# Downloaded MiniLM weights and tokenizer
+# Restore with: python -m research.prepare --assets-only
+/models/encoder/
+
+# Temporary files, interrupted downloads, and local logs
 tmp/
-*.aux
+*.tmp
+*.part
 *.log
+
+# LaTeX build intermediates; keep .tex sources and the final .pdf
+*.aux
 *.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.xdv
+
+# Operating-system and editor temporary files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+
+# Keep research/, examples/, models/research/, results/, report/,
+# requirements.txt, and research/assets.json under version control.
