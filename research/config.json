@@ -1,0 +1,13 @@
+{
+  "seeds": [42, 123, 2026],
+  "variants": ["pair", "local", "lag4", "semantic"],
+  "hidden": 64,
+  "dropout": 0.2,
+  "batch_pairs": 512,
+  "lr": 0.001,
+  "weight_decay": 0.0001,
+  "epochs": 25,
+  "patience": 5,
+  "thresholds": [0.20, 0.25, 0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80],
+  "threads": 4
+}
