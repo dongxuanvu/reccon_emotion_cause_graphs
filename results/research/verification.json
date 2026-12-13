@@ -1,0 +1,17 @@
+{
+  "result": "PASS",
+  "checkpoints": 12,
+  "splits": [
+    "valid",
+    "test",
+    "iemocap"
+  ],
+  "metric_groups": 195,
+  "total_parameters": {
+    "pair": 22755585,
+    "local": 22804737,
+    "lag4": 22829313,
+    "semantic": 22829313
+  },
+  "raw_text_prefixes_checked": 3
+}
