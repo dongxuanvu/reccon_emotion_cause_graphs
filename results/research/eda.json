@@ -1,0 +1,179 @@
+{
+  "train": {
+    "emotions": {
+      "happiness": 3505,
+      "neutral": 3551,
+      "anger": 264,
+      "surprise": 363,
+      "disgust": 106,
+      "sadness": 205,
+      "fear": 33,
+      "excited": 2
+    },
+    "gaps": {
+      "0": 2520,
+      "1": 2142,
+      "2": 908,
+      "8": 65,
+      "3": 429,
+      "4": 343,
+      "5": 166,
+      "6": 157,
+      "7": 77,
+      "10": 24,
+      "12": 7,
+      "9": 35,
+      "11": 12,
+      "13": 2,
+      "15": 1,
+      "14": 3,
+      "17": 1,
+      "28": 1
+    },
+    "cause_types": {
+      "no-context": 2520,
+      "inter-personal": 1854,
+      "hybrid": 651,
+      "latent": 349,
+      "self-contagion": 558
+    },
+    "targets": 4478,
+    "multiple": 1809,
+    "no_cause": 164,
+    "median_turns": 9.0
+  },
+  "valid": {
+    "emotions": {
+      "neutral": 293,
+      "happiness": 127,
+      "anger": 26,
+      "disgust": 2,
+      "surprise": 18,
+      "sadness": 23,
+      "fear": 4
+    },
+    "gaps": {
+      "1": 113,
+      "0": 127,
+      "2": 37,
+      "4": 10,
+      "3": 26,
+      "10": 1,
+      "9": 1,
+      "6": 4,
+      "5": 7,
+      "7": 2
+    },
+    "cause_types": {
+      "no-context": 127,
+      "inter-personal": 90,
+      "self-contagion": 15,
+      "hybrid": 32,
+      "latent": 5
+    },
+    "targets": 200,
+    "multiple": 92,
+    "no_cause": 4,
+    "median_turns": 10.0
+  },
+  "test": {
+    "emotions": {
+      "neutral": 1306,
+      "surprise": 100,
+      "anger": 149,
+      "disgust": 32,
+      "happiness": 676,
+      "sadness": 116,
+      "excited": 1,
+      "fear": 25
+    },
+    "gaps": {
+      "1": 564,
+      "0": 668,
+      "3": 116,
+      "2": 219,
+      "5": 39,
+      "4": 88,
+      "6": 33,
+      "7": 12,
+      "8": 13,
+      "9": 5,
+      "10": 6,
+      "12": 2,
+      "11": 2
+    },
+    "cause_types": {
+      "no-context": 668,
+      "inter-personal": 484,
+      "hybrid": 169,
+      "self-contagion": 108,
+      "latent": 39
+    },
+    "targets": 1099,
+    "multiple": 485,
+    "no_cause": 24,
+    "median_turns": 11.0
+  },
+  "iemocap": {
+    "emotions": {
+      "excited": 197,
+      "neutral": 142,
+      "sadness": 70,
+      "anger": 89,
+      "frustrated": 109,
+      "happiness": 58
+    },
+    "gaps": {
+      "0": 243,
+      "1": 183,
+      "2": 124,
+      "3": 94,
+      "4": 68,
+      "5": 49,
+      "6": 37,
+      "7": 33,
+      "11": 19,
+      "10": 21,
+      "9": 28,
+      "30": 2,
+      "29": 1,
+      "8": 24,
+      "13": 12,
+      "14": 14,
+      "15": 10,
+      "18": 8,
+      "19": 6,
+      "20": 5,
+      "22": 6,
+      "23": 7,
+      "17": 7,
+      "16": 5,
+      "24": 6,
+      "21": 6,
+      "26": 4,
+      "25": 4,
+      "27": 2,
+      "12": 12,
+      "39": 2,
+      "38": 2,
+      "36": 1,
+      "40": 3,
+      "37": 1,
+      "41": 1,
+      "67": 1,
+      "69": 1,
+      "70": 1
+    },
+    "cause_types": {
+      "latent": 70,
+      "no-context": 243,
+      "inter-personal": 130,
+      "self-contagion": 137,
+      "hybrid": 117
+    },
+    "targets": 523,
+    "multiple": 271,
+    "no_cause": 47,
+    "median_turns": 36.0
+  }
+}
