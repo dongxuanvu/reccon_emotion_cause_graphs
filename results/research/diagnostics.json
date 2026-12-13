@@ -1,0 +1,114 @@
+{
+  "train": {
+    "coverage": {
+      "eligible": 2531,
+      "positives": 894,
+      "lag4": 343,
+      "semantic": 331,
+      "shared": 197,
+      "expected_random": 275.99544940353763
+    }
+  },
+  "valid": {
+    "coverage": {
+      "eligible": 117,
+      "positives": 25,
+      "lag4": 10,
+      "semantic": 7,
+      "shared": 4,
+      "expected_random": 6.7303030303030305
+    }
+  },
+  "test": {
+    "coverage": {
+      "eligible": 666,
+      "positives": 200,
+      "lag4": 88,
+      "semantic": 76,
+      "shared": 46,
+      "expected_random": 57.57700632700633
+    },
+    "paired_macro_delta_95": [
+      -0.0021645529370155404,
+      0.010528325990782579
+    ],
+    "examples_seed42": {
+      "recovered": {
+        "dialogue": "tr_10059",
+        "target": 7,
+        "candidate": 2,
+        "gold": 1,
+        "lag4": 0,
+        "semantic": 1,
+        "target_text": "Well in the meantime you are a biohazard ! I didn ' t get it when I was a kid and I ' Ve heard that you can even die if you get it as an adult !",
+        "candidate_text": "I feel itchy ! I can ' t stand it anymore ! I think I may be coming down with something . I feel lightheaded and weak ."
+      },
+      "false_positive": {
+        "dialogue": "te_352",
+        "target": 10,
+        "candidate": 3,
+        "gold": 0,
+        "lag4": 0,
+        "semantic": 1,
+        "target_text": "I've said that I've got a problem with the circus . I'm not kidding .",
+        "candidate_text": "It's the circus ."
+      },
+      "missed": {
+        "dialogue": "tr_10410",
+        "target": 8,
+        "candidate": 3,
+        "gold": 1,
+        "lag4": 1,
+        "semantic": 0,
+        "target_text": "Well , you should be sorry ! Don ' t ever use my computer again ! You can ' t do anything now , it ' s too late !",
+        "candidate_text": "I used your computer . And I ' m afraid I ' Ve erased your personal files accidentally ."
+      }
+    }
+  },
+  "iemocap": {
+    "coverage": {
+      "eligible": 480,
+      "positives": 409,
+      "lag4": 68,
+      "semantic": 42,
+      "shared": 10,
+      "expected_random": 39.32689175603432
+    },
+    "paired_macro_delta_95": [
+      -0.013115428724999958,
+      0.010565466052161956
+    ],
+    "examples_seed42": {
+      "recovered": {
+        "dialogue": "train.Ses03M_script01_2",
+        "target": 10,
+        "candidate": 5,
+        "gold": 1,
+        "lag4": 0,
+        "semantic": 1,
+        "target_text": "No. She's not his girl Joe and she knows that.",
+        "candidate_text": "uh-uh What do you mean? They grew up next to each other their entire lives. Why shouldn't he want to see her?"
+      },
+      "false_positive": {
+        "dialogue": "train.Ses02M_impro02",
+        "target": 22,
+        "candidate": 14,
+        "gold": 0,
+        "lag4": 0,
+        "semantic": 1,
+        "target_text": "Will you write me letters, paper ones?",
+        "candidate_text": "I'll send you lots of pictures."
+      },
+      "missed": {
+        "dialogue": "train.Ses02M_impro02",
+        "target": 13,
+        "candidate": 2,
+        "gold": 1,
+        "lag4": 1,
+        "semantic": 0,
+        "target_text": "You gotta take care of our baby for me, alright?",
+        "candidate_text": "I know, I know. I don't want to go either baby. I love you know. And I'm going to miss you a lot."
+      }
+    }
+  }
+}
