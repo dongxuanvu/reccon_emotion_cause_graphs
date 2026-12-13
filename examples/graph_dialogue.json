@@ -1,0 +1,8 @@
+[
+  {"speaker":"A", "utterance":"My little sister is having surgery today."},
+  {"speaker":"B", "utterance":"Would you like a cup of coffee?"},
+  {"speaker":"A", "utterance":"Just water, thanks."},
+  {"speaker":"B", "utterance":"Your phone is ringing."},
+  {"speaker":"A", "utterance":"The hospital says the operation went well."},
+  {"speaker":"B", "utterance":"I'm so relieved that your sister is safe.", "emotion":"happiness"}
+]
