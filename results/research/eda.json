@@ -65,8 +65,8 @@
       "7": 2
     },
     "cause_types": {
-      "no-context": 127,
       "inter-personal": 90,
+      "no-context": 127,
       "self-contagion": 15,
       "hybrid": 32,
       "latent": 5
@@ -103,8 +103,8 @@
       "11": 2
     },
     "cause_types": {
-      "no-context": 668,
       "inter-personal": 484,
+      "no-context": 668,
       "hybrid": 169,
       "self-contagion": 108,
       "latent": 39

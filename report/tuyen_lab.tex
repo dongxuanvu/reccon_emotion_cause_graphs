@@ -1,0 +1,126 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm]{geometry}
+\usepackage{fontspec,booktabs,amsmath,amsfonts,graphicx,xcolor,hyperref}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\IfFontExistsTF{Arial}{\setsansfont{Arial}}{\setsansfont{TeX Gyre Heros}}
+\definecolor{accent}{HTML}{19564E}
+\hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,pdftitle={Cạnh ngữ nghĩa có giúp tìm nguyên nhân cảm xúc ở xa?}}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.22}
+\newcommand{\sect}[1]{\section*{\sffamily\color{accent}#1}}
+\newcommand{\kicker}[1]{{\small\sffamily\bfseries\color{accent}#1}\par}
+\input{research_tables.tex}
+\raggedbottom
+\begin{document}
+\kicker{RECCON \quad / \quad XỬ LÝ NGÔN NGỮ TỰ NHIÊN DỰA TRÊN ĐỒ THỊ}
+{\sffamily\bfseries\LARGE Cạnh ngữ nghĩa có giúp tìm nguyên nhân\\[2pt]cảm xúc ở xa trong hội thoại?\par}
+
+\textbf{Tóm tắt.} Một câu giải thích cảm xúc có thể xuất hiện nhiều lượt trước khi nhân vật biểu lộ cảm xúc đó. Bài này so sánh hai cách đưa thông tin từ quá khứ vào một đồ thị hội thoại. Cách thứ nhất nối tới lượt cách đúng bốn vị trí. Cách thứ hai dùng MiniLM để chọn lượt cũ gần nghĩa nhất. Trên DailyDialog, cách thứ hai đạt macro-F1 72,73\% so với 72,34\% của cách thứ nhất. Tuy nhiên, F1 dương riêng ở nhóm nguyên nhân xa giảm từ 14,20\% xuống 13,98\%. Phép thử trên IEMOCAP cũng chưa cho thấy lợi ích nhất quán từ cạnh ngữ nghĩa.
+
+\sect{1. Bài toán và dữ liệu}
+\textbf{Đầu vào.} Cho lịch sử hội thoại tiếng Anh đến lượt $t$, gồm văn bản, người nói và cảm xúc đã biết của đích $t$. Với mỗi lượt $c$ từ 1 đến $t$, dự đoán $y_{t,c}=1$ nếu người gán nhãn xem lượt $c$ là bằng chứng cho cảm xúc ở $t$. Đích phải có cảm xúc khác \textit{neutral}. Ứng viên có thể trung tính, có thể trùng đích, và nhiều ứng viên có thể đồng thời đúng. Đây là bài toán \textit{Causal Emotion Entailment} ở cấp lượt thoại [1].
+
+\textbf{Đọc chú thích.} Trong JSON gốc, mỗi mã hội thoại chứa chuỗi lượt theo thời gian. Mỗi lượt có \texttt{turn}, \texttt{speaker}, \texttt{utterance} và \texttt{emotion}. Các trường bằng chứng ghi chỉ số lượt, span ghi đoạn chữ và \texttt{type} ghi loại nguyên nhân. Chẳng hạn, đích 4 của \texttt{te\_935} có bằng chứng $[1,2]$, tạo nhãn $(1,1,0,0)$ cho bốn ứng viên. Chuỗi \texttt{b} không trỏ tới lượt cụ thể. Những đích chỉ có bằng chứng ẩn vẫn có thể có các cặp âm theo chú thích.
+
+\textbf{Đơn vị đánh giá.} Trên DailyDialog (DD), dùng các cặp cùng hội thoại của Fold 1. Loại hai dòng train có ứng viên ở tương lai. So khớp toàn bộ chuỗi lượt sau khi chuyển chữ thường và gom khoảng trắng, rồi bỏ 14 hội thoại train trùng valid/test (556 dòng). Gộp các dòng có cùng hội thoại, đích và ứng viên: lần lượt 240, 19 và 127 dòng dư trên train, valid và test. Mã đối chiếu nhãn và tập khóa với JSON gốc. IE được tạo từ JSON IEMOCAP với cùng quy tắc một cặp cho mỗi ứng viên trong lịch sử.
+
+\begin{center}\small
+\begin{tabular}{lrrrrr}\toprule
+Tập & Hội thoại & Lượt & Đích & Cặp dương / tổng & Dương\\\midrule
+DD train & 820 & 8\,029 & 4\,478 & 6\,893 / 27\,119 & 25,4\%\\
+DD valid & 47 & 493 & 200 & 328 / 1\,166 & 28,1\%\\
+DD test & 225 & 2\,405 & 1\,099 & 1\,767 / 7\,097 & 24,9\%\\
+IE test & 16 & 665 & 523 & 1\,053 / 13\,294 & 7,9\%\\\bottomrule
+\end{tabular}
+\par Bảng 1. Quy mô sau xử lý. Tập IE chỉ dùng để đánh giá chuyển miền.
+\end{center}
+Kết quả dưới đây dùng cùng danh sách cặp cho tất cả phương pháp. Khác biệt về lọc hội thoại và gộp span ảnh hưởng mẫu số khi đối chiếu với các bảng trong bài báo gốc.
+
+\newpage
+\kicker{TASK 1 \quad / \quad KHÁM PHÁ DỮ LIỆU}
+\sect{2. Từ quan sát dữ liệu đến giả thuyết}
+\textbf{Cảm xúc có được đại diện đồng đều?} Ta gộp \textit{happy/happines} vào \textit{happiness}, và chuẩn hóa các biến thể như \textit{sad}, \textit{angry}, \textit{surprised}. Trong DD train đã làm sạch có 3\,505 lượt \textit{happiness}, 33 lượt \textit{fear} và hai lượt \textit{excited}. IE có 109 lượt \textit{frustrated}, vắng trong DD train. Sự khác biệt này hạn chế khả năng học đặc trưng riêng cho những nhãn hiếm hoặc mới.
+
+\begin{center}
+\includegraphics[width=\linewidth]{../results/research/eda.png}
+\par{\small Hình 1. Phân bố cảm xúc tính theo lượt. Phân bố khoảng cách tính theo cặp dương.}
+\end{center}
+
+\textbf{Một đích cần bao nhiêu bằng chứng?} Ở DD train có 1\,809 đích có ít nhất hai lượt bằng chứng hợp lệ, và 164 đích không có lượt bằng chứng số nào trong lịch sử. Có 2\,520 đích gắn loại \textit{no-context}, 1\,854 \textit{inter-personal}, 558 \textit{self-contagion}, 651 \textit{hybrid} và 349 \textit{latent}. Các loại có thể giao nhau. Phân loại nhị phân từng ứng viên cho phép chọn nhiều lượt, kể cả trường hợp không chọn lượt nào.
+
+\textbf{Khoảng cách dự báo được bao nhiêu?} Chính đích hoặc lượt liền trước chiếm 4\,662/6\,893 cặp dương ở DD train (67,6\%). Trên IE, tỷ lệ là 426/1\,053 (40,5\%). Trung vị độ dài hội thoại tăng từ 9 lượt ở DD train lên 36 ở IE. Nếu chọn mọi cặp âm trên IE, accuracy đã đạt 92,1\% trong khi recall dương bằng 0. Vì vậy bài dùng macro-F1 và đo riêng các nguyên nhân xa.
+
+\textbf{Thăm dò cách chọn cạnh xa trên train.} Xét 2\,531 đích có ít nhất một ứng viên cách từ bốn lượt, tổng cộng 894 cặp dương xa. Mỗi đích chọn đúng một ứng viên xa. Chọn ngẫu nhiên đều cho kỳ vọng 276 cặp đúng. Chọn đúng lượt thứ tư về trước tìm được 343. Chọn ứng viên có cosine MiniLM cao nhất tìm được 331. Hai cách sau cùng tìm đúng 197 cặp chung. Như vậy cạnh ngữ nghĩa bắt được 134 cặp riêng, dù số cặp trúng tổng cộng thấp hơn quy tắc vị trí.
+
+\textbf{Giả thuyết.} Nếu những cặp riêng này cung cấp ngữ cảnh có ích cho bộ phân loại, thêm cạnh ngữ nghĩa có thể tăng F1 dương ở nhóm xa. Nếu các câu gần nghĩa chủ yếu nói về cùng chủ đề, mô hình có thể chọn thêm cả các câu thiếu bằng chứng. Số cạnh nối trúng ở trên chỉ đo bước dựng đồ thị. Tác động lên dự đoán được thử ở phần sau.
+
+\newpage
+\kicker{TASK 2 \quad / \quad PHƯƠNG PHÁP}
+\sect{3. MiniLM và một lớp đồ thị quan hệ}
+\textbf{Các hướng đã được nghiên cứu.} Poria và cộng sự [1] khảo sát trích đoạn nguyên nhân bằng đọc hiểu và phân loại lượt nguyên nhân bằng Transformer. Phân loại lượt phù hợp với đơn vị cạnh đang xét. PAGE [2] đưa vị trí và người nói vào đồ thị cho bài toán nguyên nhân cảm xúc. KEC [3] bổ sung kiến thức thường thức để truyền manh mối giữa các câu, kể cả khi câu nguồn có cảm xúc trung tính. Ở đây ta thử một thay đổi hẹp hơn: dùng độ gần nghĩa của văn bản để chọn một lượt quá khứ làm láng giềng bổ sung.
+
+\textbf{Mã hóa văn bản.} Mỗi lượt được mã hóa độc lập bằng Transformer mở trọng số \texttt{all-MiniLM-L6-v2} [4], tối đa 128 token. Lấy trung bình các vector token hợp lệ theo attention mask rồi chuẩn hóa $L_2$, thu $x_i\in\mathbb{R}^{384}$. Encoder có 22\,713\,216 tham số, giữ cố định và lưu trước vector câu để chạy các đối chứng trên CPU.
+
+\textbf{Dựng cạnh.} Nút $i$ có tối đa ba láng giềng ngay trước nó. Cạnh gần có hai loại theo quan hệ cùng hoặc khác người nói. Khi $i\geq5$ (đánh số từ 1), hai biến thể đều thêm đúng một cạnh loại xa. Biến thể vị trí nối $i-4\to i$. Biến thể ngữ nghĩa chọn
+\[
+ j^*=\underset{1\le j\le i-4}{\operatorname{argmax}}\ x_j^\top x_i,\qquad j^*\to i.
+\]
+Khi có nhiều giá trị lớn nhất bằng nhau, lấy lượt sớm nhất. Cạnh luôn hướng từ lượt cũ đến lượt mới. Đáp án nguyên nhân chỉ dùng để học và chấm. Tất cả ứng viên $c\leq t$ đều được chấm điểm, kể cả khi giữa $c$ và $t$ không có cạnh nối trực tiếp.
+
+\textbf{Truyền thông tin.} Với mỗi loại cạnh $r$, lấy trung bình $m_{i,r}$ của các $x_j$ gửi tới $i$. Nếu thiếu láng giềng loại $r$, đặt $m_{i,r}=0$. Dùng một lớp tích chập đồ thị quan hệ theo nguyên lý R-GCN [5]:
+\[
+ h_i=\operatorname{LayerNorm}\!\left(\operatorname{ReLU}
+       (W_0x_i+\textstyle\sum_r W_r m_{i,r}+b)\right)\in\mathbb{R}^{64}.
+\]
+Ghép $h_t,h_c,|h_t-h_c|,h_t\odot h_c$ và 17 đặc trưng phụ: cảm xúc đích (7), nhóm khoảng cách (7), cùng người nói, $\log(1+t-c)$ và cosine giữa hai vector câu gốc. Nhãn cảm xúc ngoài danh mục có vector toàn 0. Bộ phân loại gồm tầng ẩn 64 chiều, ReLU, dropout và một đầu ra sigmoid.
+
+\textbf{Thiết kế đối chứng.} Quy tắc gần chọn $c=t$ hoặc $c=t-1$. Mô hình theo cặp chỉ dùng $W_0$. Đồ thị gần có thêm hai loại cạnh gần. Hai biến thể xa đều dùng thêm loại cạnh thứ ba, có cùng 116\,097 tham số học và cùng 22\,829\,313 tham số tổng cộng. So sánh trực tiếp hai biến thể xa giữ nguyên kiến trúc và số cạnh.
+
+\textbf{Cấu hình.} AdamW, learning rate 0,001, weight decay 0,0001, dropout 0,2, batch 512 cặp, clipping ở chuẩn 1. BCE gán trọng số cho lớp dương bằng số âm chia số dương trên train. Tối đa 25 epoch, dừng sau 5 epoch liên tiếp không tăng macro-F1 valid ở ngưỡng 0,5. Sau khi khôi phục epoch tốt nhất, chọn ngưỡng riêng trên valid từ 0,20 đến 0,80, bước 0,05. Giữ nguyên ngưỡng cho cả DD và IE. Bốn mô hình học đều chạy seed 42, 123 và 2026.
+
+\newpage
+\kicker{TASK 2 \quad / \quad KẾT QUẢ THỰC NGHIỆM}
+\sect{4. Cạnh ngữ nghĩa giúp ở đâu?}
+\renewcommand{\arraystretch}{1.05}
+\textbf{Điểm toàn tập.} Macro-F1 lấy trung bình F1 của hai lớp. Bảng ghi phần trăm, trung bình và độ lệch chuẩn mẫu qua ba seed. Cột cuối là F1 lớp nguyên nhân trên DD test.
+
+\begin{center}\small\overalltable\par Bảng 2. Mỗi dòng dùng cùng một danh sách cặp cho mỗi tập.\end{center}
+
+Trên DD test, cạnh ngữ nghĩa cao hơn cạnh cách bốn lượt 0,39 điểm phần trăm macro-F1. Trên IE, chênh lệch đổi dấu thành $-0,09$ điểm. Quy tắc gần đứng đầu cả hai tập. Trong bốn mô hình có học, MiniLM theo cặp có macro-F1 cao nhất ở cả valid, DD test và IE test.
+
+\textbf{Các cặp cách nhau ít nhất bốn lượt.} Precision (P) đo phần dự đoán dương đúng nhãn. Recall (R) đo phần nguyên nhân thật được tìm thấy. DD test có 200 cặp dương xa, IE có 409. Khi bỏ qua mọi cặp, quy ước P và F1 bằng 0. Bảng ghi trung bình qua từng seed.
+
+\begin{center}\small\fartable\par Bảng 3. Chỉ số lớp dương (\%) trong nhóm xa.\end{center}
+
+Trên DD, thay cạnh cách bốn bằng cạnh ngữ nghĩa tăng precision nhóm xa từ 15,43\% lên 17,35\% nhưng giảm recall từ 13,33\% xuống 11,83\%. Nhóm xa trên IE cũng có F1 thấp hơn khi dùng cạnh ngữ nghĩa. Kết quả chưa ủng hộ giả thuyết cải thiện F1 dương ở khoảng cách xa.
+
+\begin{center}\small\gaptable\par Bảng 4. Phân rã P và R trên DD test theo khoảng cách.\end{center}
+
+\textbf{Độ bất định.} Lấy mẫu lại toàn bộ hội thoại 2\,000 lần có hoàn lại, giữ cặp dự đoán cùng hội thoại và cùng seed, rồi lấy trung bình chênh lệch macro-F1 qua ba seed. Khoảng percentile 95\% của chênh lệch (ngữ nghĩa trừ cách bốn) là $[-0,22;\,+1,05]$ điểm phần trăm ở DD và $[-1,31;\,+1,06]$ ở IE. Cả hai khoảng đều chứa 0. Phép ước lượng này điều kiện trên các mô hình đã học và IE chỉ có 16 hội thoại.
+
+\newpage
+\kicker{TASK 2 \quad / \quad PHÂN TÍCH LỖI VÀ KẾT LUẬN}
+\sect{5. Khi cạnh nối trúng nhưng dự đoán vẫn sai}
+\textbf{Một trường hợp tìm lại được nguyên nhân.} Ở hội thoại \texttt{tr\_10059}, lượt 2 mô tả cảm giác ngứa, choáng và yếu. Đến lượt 7, người đối diện lo nguy cơ lây bệnh và hậu quả khi nhiễm lúc trưởng thành. Với seed 42, cạnh ngữ nghĩa nối từ lượt 2 đến lượt 7, bộ phân loại chọn đúng cặp này. Biến thể cách bốn lượt bỏ sót cặp.
+
+\textbf{Một trường hợp cùng chủ đề.} Trong \texttt{te\_352}, lượt 3 giới thiệu rạp xiếc, lượt 10 nhắc lại việc người nói có vấn đề với rạp xiếc. Cạnh ngữ nghĩa nối hai câu và mô hình chọn cặp, trong khi nhãn gốc bằng 0. Cùng một đối tượng được nhắc lại là tín hiệu tốt cho cosine nhưng chưa đủ xác định bằng chứng cảm xúc.
+
+\textbf{Một cạnh đúng vẫn có thể bị bỏ sót.} Trong \texttt{tr\_10410}, lượt 3 thú nhận đã vô tình xóa tệp cá nhân; đến lượt 8, người kia cấm sử dụng máy tính của mình. Cạnh ngữ nghĩa trực tiếp nối đúng hai lượt, nhưng điểm của biến thể ngữ nghĩa ở dưới ngưỡng. Biến thể cách bốn lại chọn đúng cặp. Bộ phân loại vẫn có thể sử dụng chính hai vector ứng viên và đích. Các ví dụ là cặp đầu tiên thỏa từng điều kiện trong dữ liệu DD test ở seed 42, nhằm minh họa hai bước chọn cạnh và phân loại.
+
+\textbf{Giới hạn.} Trên DD test, việc chọn cạnh ngữ nghĩa trực tiếp chạm 76/200 nguyên nhân xa, còn cách bốn chạm 88/200. Trên IE, hai số tương ứng là 42/409 và 68/409. Hiệu quả bị giới hạn bởi việc chọn duy nhất một cạnh và encoder cố định. Ngưỡng được chọn cho macro-F1 toàn tập, trong khi valid chỉ có 25 cặp dương xa. Các tập test đã được xem khi phân tích những mô hình trước dự án này. Việc cố định cấu hình mới theo valid giúp hạn chế điều chỉnh theo test nhưng cần một tập giữ kín mới nếu muốn xác nhận kết luận độc lập.
+
+\textbf{Kết luận.} Cạnh ngữ nghĩa tìm thấy một số nguyên nhân mà vị trí bỏ sót. Với một lớp đồ thị và cách học hiện tại, lợi ích đó chưa chuyển thành mức tăng F1 dương cho nhóm xa trên cả hai miền. Thí nghiệm tiếp theo có thể huấn luyện bộ chấm cặp trên train để xếp hạng ứng viên làm cạnh, sau đó giữ cùng ngân sách một cạnh và so lại trên tập giữ kín. Số liệu ở Bảng 2--4 thuộc các lần chạy đã hoàn thành.
+
+\textbf{Tái lập.} \texttt{README.md} ghi các lệnh chuẩn bị, train, chấm điểm, kiểm tra và dự đoán một hội thoại mới. \texttt{Vu.md} ghi các quyết định và ví dụ đọc dự đoán. Cấu hình, trọng số, ngưỡng, điểm từng cặp và lịch sử từng seed có trong thư mục dự án. Bản tham khảo này được soạn với hỗ trợ AI.
+
+\textbf{Tài liệu tham khảo}\par
+{\small
+[1] Poria và cộng sự. \href{https://arxiv.org/abs/2012.11820}{Recognizing Emotion Cause in Conversations}, 2021. \href{https://github.com/declare-lab/RECCON/tree/579ea8a726f6705f7a3a02f7535b8f5595ec35aa}{Dữ liệu RECCON, bản 579ea8a}.\par
+[2] Gu và cộng sự. \href{https://arxiv.org/abs/2303.01795}{PAGE: A Position-Aware Graph-Based Model for Emotion Cause Entailment in Conversation}, ICASSP 2023.\par
+[3] Li và cộng sự. \href{https://www.ijcai.org/proceedings/2022/584}{Neutral Utterances are Also Causes}, IJCAI 2022.\par
+[4] Sentence Transformers. \href{https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2}{all-MiniLM-L6-v2}, bản trọng số \texttt{1110a24}, Apache-2.0.\par
+[5] Schlichtkrull và cộng sự. \href{https://arxiv.org/abs/1703.06103}{Modeling Relational Data with Graph Convolutional Networks}, ESWC 2018.
+}
+\end{document}
