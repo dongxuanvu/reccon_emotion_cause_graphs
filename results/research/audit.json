@@ -1,0 +1,57 @@
+{
+  "encoder_parameters": 22713216,
+  "excluded_train": [
+    "tr_6152",
+    "tr_5504",
+    "tr_3663",
+    "tr_6867",
+    "tr_7044",
+    "tr_6960",
+    "tr_1288",
+    "tr_4480",
+    "tr_7360",
+    "tr_3702",
+    "tr_4132",
+    "tr_864",
+    "tr_832",
+    "tr_1262"
+  ],
+  "splits": {
+    "train": {
+      "dialogues": 820,
+      "turns": 8029,
+      "official_rows": 27917,
+      "future": 2,
+      "overlap": 556,
+      "duplicates": 240,
+      "pairs": 27119,
+      "positive": 6893
+    },
+    "valid": {
+      "dialogues": 47,
+      "turns": 493,
+      "official_rows": 1185,
+      "future": 0,
+      "overlap": 0,
+      "duplicates": 19,
+      "pairs": 1166,
+      "positive": 328
+    },
+    "test": {
+      "dialogues": 225,
+      "turns": 2405,
+      "official_rows": 7224,
+      "future": 0,
+      "overlap": 0,
+      "duplicates": 127,
+      "pairs": 7097,
+      "positive": 1767
+    },
+    "iemocap": {
+      "dialogues": 16,
+      "turns": 665,
+      "pairs": 13294,
+      "positive": 1053
+    }
+  }
+}
